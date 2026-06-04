@@ -1,0 +1,239 @@
+ST Edge AI Core v2.2.0-20266 2adc00962
+Created date          : 2026-06-02 12:02:38
+Parameters            : generate --target stm32f4 --name green_house -m D:/workspace_1.19.0/weather_report/green_house_AI/greenhouse_1dcnn_uv_vpd_model.onnx --compression low --verbosity 1 --workspace C:/Users/ARIANA~1/AppData/Local/Temp/mxAI_workspace18878627922006628384636835095418 --output C:/Users/ArianaJia/.stm32cubemx/green_house_output
+
+Exec/report summary (generate)
+--------------------------------------------------------------------------------------------------------------
+model file         :   D:\workspace_1.19.0\weather_report\green_house_AI\greenhouse_1dcnn_uv_vpd_model.onnx   
+type               :   onnx                                                                                   
+c_name             :   green_house                                                                            
+compression        :   low                                                                                    
+options            :   allocate-inputs, allocate-outputs                                                      
+optimization       :   balanced                                                                               
+target/series      :   stm32f4                                                                                
+workspace dir      :   C:\Users\ARIANA~1\AppData\Local\Temp\mxAI_workspace18878627922006628384636835095418    
+output dir         :   C:\Users\ArianaJia\.stm32cubemx\green_house_output                                     
+model_fmt          :   float                                                                                  
+model_name         :   greenhouse_1dcnn_uv_vpd_model                                                          
+model_hash         :   0x6bdfcef9d0f6fb302805aaa7064e80ad                                                     
+params #           :   159,891 items (624.57 KiB)                                                             
+--------------------------------------------------------------------------------------------------------------
+input 1/1          :   'input', f32(1x4x300), 4.69 KBytes, activations                                        
+output 1/1         :   'logits', f32(1x3), 12 Bytes, activations                                              
+macc               :   886,603                                                                                
+weights (ro)       :   179,788 B (175.57 KiB) (1 segment) / -459,776(-71.9%) vs float model                   
+activations (rw)   :   11,136 B (10.88 KiB) (1 segment) *                                                     
+ram (total)        :   11,136 B (10.88 KiB) = 11,136 + 0 + 0                                                  
+--------------------------------------------------------------------------------------------------------------
+(*) 'input'/'output' buffers are allocated in the activations buffer
+
+Model name - greenhouse_1dcnn_uv_vpd_model
+------ ----------------------------------------------------- ------------------ ----------------- --------- -------------------------------- --- ------------------ -------------------- ------------------ 
+m_id   layer (type,original)                                 oshape             param/size             macc                     connected to   | c_size             c_macc               c_type             
+------ ----------------------------------------------------- ------------------ ----------------- --------- -------------------------------- --- ------------------ -------------------- ------------------ 
+10     classifier_1_weight (Placeholder, Gemm)               [b:64,c:2400]      153,600/614,400                                                | -459,520(-74.8%)   +153,664(+100.0%)    Dense_[5]          
+       classifier_1_bias (Placeholder, Gemm)                 [b:64]             64/256                                                         | -256(-100.0%)                           
+------ ----------------------------------------------------- ------------------ ----------------- --------- -------------------------------- --- ------------------ -------------------- ------------------ 
+12     classifier_3_weight (Placeholder, Gemm)               [b:3,c:64]         192/768                                                        | +12(+1.6%)         +195(+100.0%)        Dense_[o][7]       
+       classifier_3_bias (Placeholder, Gemm)                 [b:3]              3/12                                                           | -12(-100.0%)                            
+------ ----------------------------------------------------- ------------------ ----------------- --------- -------------------------------- --- ------------------ -------------------- ------------------ 
+0      input (Input, )                                       [b:1,h:300,c:4]                                                                   |                                         
+------ ----------------------------------------------------- ------------------ ----------------- --------- -------------------------------- --- ------------------ -------------------- ------------------ 
+1      _features_features..v_output_0 (Conv2D, Conv)         [b:1,h:300,c:16]   336/1,344            96,016                            input   | -1,344(-100.0%)    -96,016(-100.0%)     
+------ ----------------------------------------------------- ------------------ ----------------- --------- -------------------------------- --- ------------------ -------------------- ------------------ 
+2      _features_features..u_output_0 (Nonlinearity, Relu)   [b:1,h:300,c:16]                         4,800   _features_features..v_output_0   |                    -4,200(-87.5%)       Transpose_[0]      
+------ ----------------------------------------------------- ------------------ ----------------- --------- -------------------------------- --- ------------------ -------------------- ------------------ 
+3      _features_features..l_output_0 (Pool, MaxPool)        [b:1,h:150,c:16]                         4,800   _features_features..u_output_0   | +1,344(+100.0%)    +100,816(+2100.3%)   Conv2D_[1]         
+------ ----------------------------------------------------- ------------------ ----------------- --------- -------------------------------- --- ------------------ -------------------- ------------------ 
+4      _features_features..v_output_0 (Conv2D, Conv)         [b:1,h:150,c:32]   2,592/10,368        384,032   _features_features..l_output_0   | -10,368(-100.0%)   -384,032(-100.0%)    
+------ ----------------------------------------------------- ------------------ ----------------- --------- -------------------------------- --- ------------------ -------------------- ------------------ 
+5      _features_features..u_output_0 (Nonlinearity, Relu)   [b:1,h:150,c:32]                         4,800   _features_features..v_output_0   |                    -4,800(-100.0%)      
+------ ----------------------------------------------------- ------------------ ----------------- --------- -------------------------------- --- ------------------ -------------------- ------------------ 
+6      _features_features..l_output_0 (Pool, MaxPool)        [b:1,h:75,c:32]                          4,800   _features_features..u_output_0   | +10,368(+100.0%)   +388,832(+8100.7%)   Conv2D_[2]         
+------ ----------------------------------------------------- ------------------ ----------------- --------- -------------------------------- --- ------------------ -------------------- ------------------ 
+7      _features_features..v_output_0 (Conv2D, Conv)         [b:1,h:75,c:32]    3,104/12,416        230,432   _features_features..l_output_0   |                                         Conv2D_[3]         
+------ ----------------------------------------------------- ------------------ ----------------- --------- -------------------------------- --- ------------------ -------------------- ------------------ 
+8      _features_features..u_output_0 (Nonlinearity, Relu)   [b:1,h:75,c:32]                          2,400   _features_features..v_output_0   |                                         Nonlinearity_[4]   
+------ ----------------------------------------------------- ------------------ ----------------- --------- -------------------------------- --- ------------------ -------------------- ------------------ 
+9      _classifier_classi..n_output_0 (Reshape, Flatten)     [b:1,c:2400]                                     _features_features..u_output_0   |                                         
+------ ----------------------------------------------------- ------------------ ----------------- --------- -------------------------------- --- ------------------ -------------------- ------------------ 
+10     _classifier_classi..m_output_0 (Gemm, Gemm)           [b:1,c:64]                             153,664   _classifier_classi..n_output_0   |                    -153,664(-100.0%)    
+                                                                                                                         classifier_1_weight   | 
+                                                                                                                           classifier_1_bias   | 
+------ ----------------------------------------------------- ------------------ ----------------- --------- -------------------------------- --- ------------------ -------------------- ------------------ 
+11     _classifier_classi..u_output_0 (Nonlinearity, Relu)   [b:1,c:64]                                  64   _classifier_classi..m_output_0   |                                         Nonlinearity_[6]   
+------ ----------------------------------------------------- ------------------ ----------------- --------- -------------------------------- --- ------------------ -------------------- ------------------ 
+12     logits (Gemm, Gemm)                                   [b:1,c:3]                                  195   _classifier_classi..u_output_0   |                    -195(-100.0%)        
+                                                                                                                         classifier_3_weight   | 
+                                                                                                                           classifier_3_bias   | 
+------ ----------------------------------------------------- ------------------ ----------------- --------- -------------------------------- --- ------------------ -------------------- ------------------ 
+model/c-model: macc=886,003/886,603 +600(+0.1%) weights=639,564/179,788 -459,776(-71.9%) activations=--/11,136 io=--/0
+
+
+
+Generated C-graph summary
+------------------------------------------------------------------------------------------------------------------------
+model name            : greenhouse_1dcnn_uv_vpd_model
+c-name                : green_house
+c-node #              : 8
+c-array #             : 24
+activations size      : 11136 (1 segment)
+weights size          : 179788 (1 segment)
+macc                  : 886603
+inputs                : ['input_output']
+outputs               : ['logits_output']
+
+C-Arrays (24)
+------ ------------------------------------------------ --------------- ------------------------- ------------------ --------- 
+c_id   name (*_array)                                   item/size       domain/mem-pool           c-type             comment   
+------ ------------------------------------------------ --------------- ------------------------- ------------------ --------- 
+0      _classifier_classifier_1_Gemm_output_0_bias      64/256          weights/weights           const float                  
+1      _classifier_classifier_1_Gemm_output_0_output    64/256          activations/**default**   float                        
+2      _classifier_classifier_1_Gemm_output_0_weights   153600/154624   weights/weights           const lut8_float             
+3      _classifier_classifier_2_Relu_output_0_output    64/256          activations/**default**   float                        
+4      _features_features_0_Conv_output_0_bias          16/64           weights/weights           const float                  
+5      _features_features_0_Conv_output_0_output        2400/9600       activations/**default**   float                        
+6      _features_features_0_Conv_output_0_scratch0      20/80           activations/**default**   float                        
+7      _features_features_0_Conv_output_0_scratch1      32/128          activations/**default**   float                        
+8      _features_features_0_Conv_output_0_weights       320/1280        weights/weights           const float                  
+9      _features_features_3_Conv_output_0_bias          32/128          weights/weights           const float                  
+10     _features_features_3_Conv_output_0_output        2400/9600       activations/**default**   float                        
+11     _features_features_3_Conv_output_0_scratch0      80/320          activations/**default**   float                        
+12     _features_features_3_Conv_output_0_scratch1      64/256          activations/**default**   float                        
+13     _features_features_3_Conv_output_0_weights       2560/10240      weights/weights           const float                  
+14     _features_features_6_Conv_output_0_bias          32/128          weights/weights           const float                  
+15     _features_features_6_Conv_output_0_output        2400/9600       activations/**default**   float                        
+16     _features_features_6_Conv_output_0_scratch0      96/384          activations/**default**   float                        
+17     _features_features_6_Conv_output_0_weights       3072/12288      weights/weights           const float                  
+18     _features_features_7_Relu_output_0_output        2400/9600       activations/**default**   float                        
+19     input_Transpose_output                           1200/4800       activations/**default**   float                        
+20     input_output                                     1200/4800       activations/**default**   float              /input    
+21     logits_bias                                      3/12            weights/weights           const float                  
+22     logits_output                                    3/12            activations/**default**   float              /output   
+23     logits_weights                                   192/768         weights/weights           const float                  
+------ ------------------------------------------------ --------------- ------------------------- ------------------ --------- 
+
+C-Layers (8)
+------ ---------------------------------------- ---- --------------- -------- -------- --------------------------------------------------- --------------------- 
+c_id   name (*_layer)                           id   layer_type      macc     rom      tensors                                             shape (array id)      
+------ ---------------------------------------- ---- --------------- -------- -------- --------------------------------------------------- --------------------- 
+0      input_Transpose                          2    Transpose       600      0        I: input_output                                     f32(1x4x300) (20)     
+                                                                                       O: input_Transpose_output                           f32(1x300x4) (19)     
+------ ---------------------------------------- ---- --------------- -------- -------- --------------------------------------------------- --------------------- 
+1      _features_features_0_Conv_output_0       3    Conv2D          105616   1344     I: input_Transpose_output                           f32(1x300x4) (19)     
+                                                                                       S: _features_features_0_Conv_output_0_scratch0                            
+                                                                                       S: _features_features_0_Conv_output_0_scratch1                            
+                                                                                       W: _features_features_0_Conv_output_0_weights       f32(16x5x1x4) (8)     
+                                                                                       W: _features_features_0_Conv_output_0_bias          f32(16) (4)           
+                                                                                       O: _features_features_0_Conv_output_0_output        f32(1x150x16) (5)     
+------ ---------------------------------------- ---- --------------- -------- -------- --------------------------------------------------- --------------------- 
+2      _features_features_3_Conv_output_0       6    Conv2D          393632   10368    I: _features_features_0_Conv_output_0_output        f32(1x150x16) (5)     
+                                                                                       S: _features_features_3_Conv_output_0_scratch0                            
+                                                                                       S: _features_features_3_Conv_output_0_scratch1                            
+                                                                                       W: _features_features_3_Conv_output_0_weights       f32(32x5x1x16) (13)   
+                                                                                       W: _features_features_3_Conv_output_0_bias          f32(32) (9)           
+                                                                                       O: _features_features_3_Conv_output_0_output        f32(1x75x32) (10)     
+------ ---------------------------------------- ---- --------------- -------- -------- --------------------------------------------------- --------------------- 
+3      _features_features_6_Conv_output_0       7    Conv2D          230432   12416    I: _features_features_3_Conv_output_0_output        f32(1x75x32) (10)     
+                                                                                       S: _features_features_6_Conv_output_0_scratch0                            
+                                                                                       W: _features_features_6_Conv_output_0_weights       f32(32x3x1x32) (17)   
+                                                                                       W: _features_features_6_Conv_output_0_bias          f32(32) (14)          
+                                                                                       O: _features_features_6_Conv_output_0_output        f32(1x75x32) (15)     
+------ ---------------------------------------- ---- --------------- -------- -------- --------------------------------------------------- --------------------- 
+4      _features_features_7_Relu_output_0       8    Nonlinearity    2400     0        I: _features_features_6_Conv_output_0_output        f32(1x75x32) (15)     
+                                                                                       O: _features_features_7_Relu_output_0_output        f32(1x75x32) (18)     
+------ ---------------------------------------- ---- --------------- -------- -------- --------------------------------------------------- --------------------- 
+5      _classifier_classifier_1_Gemm_output_0   10   Dense           153664   154880   I: _features_features_7_Relu_output_0_output        f32(1x75x32) (18)     
+                                                                                       W: _classifier_classifier_1_Gemm_output_0_weights   c8(64x2400) (2)       
+                                                                                       W: _classifier_classifier_1_Gemm_output_0_bias      f32(64) (0)           
+                                                                                       O: _classifier_classifier_1_Gemm_output_0_output    f32(1x64) (1)         
+------ ---------------------------------------- ---- --------------- -------- -------- --------------------------------------------------- --------------------- 
+6      _classifier_classifier_2_Relu_output_0   11   Nonlinearity    64       0        I: _classifier_classifier_1_Gemm_output_0_output    f32(1x64) (1)         
+                                                                                       O: _classifier_classifier_2_Relu_output_0_output    f32(1x64) (3)         
+------ ---------------------------------------- ---- --------------- -------- -------- --------------------------------------------------- --------------------- 
+7      logits                                   12   Dense           195      780      I: _classifier_classifier_2_Relu_output_0_output    f32(1x64) (3)         
+                                                                                       W: logits_weights                                   f32(3x64) (23)        
+                                                                                       W: logits_bias                                      f32(3) (21)           
+                                                                                       O: logits_output                                    f32(1x3) (22)         
+------ ---------------------------------------- ---- --------------- -------- -------- --------------------------------------------------- --------------------- 
+
+
+
+Number of operations per c-layer
+------- ------ ----------------------------------------------- --------- -------------- 
+c_id    m_id   name (type)                                           #op           type 
+------- ------ ----------------------------------------------- --------- -------------- 
+0       2      input_Transpose (Transpose)                           600   smul_f32_f32 
+1       3      _features_features..v_output_0 (Conv2D)           105,616   smul_f32_f32 
+2       6      _features_features..v_output_0 (Conv2D)           393,632   smul_f32_f32 
+3       7      _features_features..v_output_0 (Conv2D)           230,432   smul_f32_f32 
+4       8      _features_features..u_output_0 (Nonlinearity)       2,400     op_f32_f32 
+5       10     _classifier_classi..m_output_0 (Dense)            153,664    smul_f32_f8 
+6       11     _classifier_classi..u_output_0 (Nonlinearity)          64     op_f32_f32 
+7       12     logits (Dense)                                        195   smul_f32_f32 
+------- ------ ----------------------------------------------- --------- -------------- 
+total                                                            886,603 
+
+Number of operation types
+---------------- --------- ----------- 
+operation type           #           % 
+---------------- --------- ----------- 
+smul_f32_f32       730,475       82.4% 
+op_f32_f32           2,464        0.3% 
+smul_f32_f8        153,664       17.3% 
+
+Complexity report (model)
+------ ---------------------------------------- ------------------------- ------------------------- ------ 
+m_id   name                                     c_macc                    c_rom                     c_id   
+------ ---------------------------------------- ------------------------- ------------------------- ------ 
+10     classifier_1_weight                      ||||||            17.3%   ||||||||||||||||  86.1%   [5]    
+12     classifier_3_weight                      |                  0.0%   |                  0.4%   [7]    
+2      _features_features_1_Relu_output_0       |                  0.1%   |                  0.0%   [0]    
+3      _features_features_2_MaxPool_output_0    |||||             11.9%   |                  0.7%   [1]    
+6      _features_features_5_MaxPool_output_0    ||||||||||||||||  44.4%   ||                 5.8%   [2]    
+7      _features_features_6_Conv_output_0       |||||||||         26.0%   ||                 6.9%   [3]    
+8      _features_features_7_Relu_output_0       |                  0.3%   |                  0.0%   [4]    
+11     _classifier_classifier_2_Relu_output_0   |                  0.0%   |                  0.0%   [6]    
+------ ---------------------------------------- ------------------------- ------------------------- ------ 
+macc=886,603 weights=179,788 act=11,136 ram_io=0
+ 
+ Requested memory size by section - "stm32f4" target
+ ------------------------------ -------- --------- ------- -------- 
+ module                             text    rodata    data      bss 
+ ------------------------------ -------- --------- ------- -------- 
+ NetworkRuntime1020_CM4_GCC.a     12,960         0       0        0 
+ green_house.o                       752        64   3,116      176 
+ green_house_data.o                   48        16      88        0 
+ lib (toolchain)*                      0         0       0        0 
+ ------------------------------ -------- --------- ------- -------- 
+ RT total**                       13,760        80   3,204      176 
+ ------------------------------ -------- --------- ------- -------- 
+ weights                               0   179,792       0        0 
+ activations                           0         0       0   11,136 
+ io                                    0         0       0        0 
+ ------------------------------ -------- --------- ------- -------- 
+ TOTAL                            13,760   179,872   3,204   11,312 
+ ------------------------------ -------- --------- ------- -------- 
+ *  toolchain objects (libm/libgcc*)
+ ** RT AI runtime objects (kernels+infrastructure)
+  
+  Summary - "stm32f4" target
+  --------------------------------------------------
+               FLASH (ro)     %*   RAM (rw)       % 
+  --------------------------------------------------
+  RT total         17,044   8.7%      3,380   23.3% 
+  --------------------------------------------------
+  TOTAL           196,836            14,516         
+  --------------------------------------------------
+  *  rt/total
+
+
+Generated files (7)
+------------------------------------------------------------------------------ 
+C:\Users\ArianaJia\.stm32cubemx\green_house_output\green_house_data_params.h   
+C:\Users\ArianaJia\.stm32cubemx\green_house_output\green_house_data_params.c   
+C:\Users\ArianaJia\.stm32cubemx\green_house_output\green_house_data.h          
+C:\Users\ArianaJia\.stm32cubemx\green_house_output\green_house_data.c          
+C:\Users\ArianaJia\.stm32cubemx\green_house_output\green_house_config.h        
+C:\Users\ArianaJia\.stm32cubemx\green_house_output\green_house.h               
+C:\Users\ArianaJia\.stm32cubemx\green_house_output\green_house.c               

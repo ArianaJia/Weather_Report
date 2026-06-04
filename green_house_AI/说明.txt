@@ -1,0 +1,450 @@
+【STM32F407 Greenhouse Edge-AI Python 工程说明】
+
+==================================================
+一、项目简介
+======
+
+本工程为：
+
+基于 STM32F407 的智能温室 Edge-AI 风险预测系统（Python AI部分）。
+
+系统目标：
+
+利用温室环境时序数据：
+
+* 温度（T）
+* 湿度（H）
+* 紫外线等级（UV）
+* 蒸汽压亏缺（VPD）
+
+通过 1D-CNN 模型预测未来温室风险状态，
+后续部署到 STM32F407ZET6 上运行。
+
+---
+
+当前风险类别：
+
+0 = Optimal
+1 = HumidRisk
+2 = DryHeatRisk
+
+---
+
+模型输入：
+
+过去 5 分钟（1Hz采样，共300点）的时序数据。
+
+模型输出：
+
+未来 5 分钟的风险预测。
+
+==================================================
+二、当前部署路线
+========
+
+当前最终采用：
+
+float32 ONNX
++
+STM32Cube.AI Low Compression
+
+部署路线。
+
+注意：
+
+此前尝试过 INT8/QDQ quantization，
+但 STM32Cube.AI 对部分量化算子兼容性较差：
+
+* QGemm
+* DequantizeLinear
+
+因此当前最终未使用 quantized ONNX。
+
+
+！！！！！使用cubeAI low compression导入！！！！！！！
+
+
+
+
+实际部署模型：
+
+greenhouse_1dcnn_uv_vpd_model.onnx
+
+==================================================
+三、文件说明
+======
+
+---
+
+1. config.py
+
+---
+
+工程配置文件。
+
+包含：
+
+* 类别数量
+* 输入长度
+* CNN参数
+* 文件路径
+* 训练参数
+
+其他所有 Python 文件都会 import config.py。
+
+---
+
+2. make_dataset.py
+
+---
+
+生成模拟农业时序数据。
+
+当前数据特征：
+
+* 昼夜循环
+* 温度变化
+* 湿度耦合
+* UV变化
+* VPD计算
+* HumidRisk / DryHeatRisk 场景
+
+运行：
+
+python make_dataset.py
+
+生成：
+
+1.
+
+sim_timeseries_7d_1hz_uv_vpd.csv
+
+原始时序数据CSV。
+
+2.
+
+dataset_7d_L300_H300_uv_vpd.npz
+
+训练使用的数据集。
+
+---
+
+3. train_greenhouse_model.py
+
+---
+
+训练 1D-CNN 模型。
+
+当前模型：
+
+输入：
+(1, 4, 300)
+
+对应：
+
+* T
+* H
+* UV
+* VPD
+
+输出：
+
+3类风险分类。
+
+功能：
+
+* 数据标准化
+* 训练集/测试集划分
+* 1D-CNN训练
+* Weighted CrossEntropyLoss（少数类优化）
+* ONNX导出
+* accuracy评估
+
+运行：
+
+python train_greenhouse_model.py
+
+生成：
+
+1.
+
+greenhouse_1dcnn_uv_vpd_model.onnx
+
+STM32部署使用的 ONNX 模型。
+
+2.
+
+greenhouse_scaler_1hz_uv_vpd.pkl
+
+标准化参数。
+
+---
+
+4. export_scaler_to_c.py
+
+---
+
+将 Python 标准化参数导出为 STM32 可用的：
+
+scaler_params.h
+
+运行：
+
+python export_scaler_to_c.py
+
+生成：
+
+scaler_params.h
+
+STM32 推理前标准化必须使用该文件。
+
+---
+
+5. infer_onnx_demo.py
+
+---
+
+本地 ONNX 推理测试。
+
+用于验证：
+
+* ONNX 模型是否正确
+* 推理结果是否正常
+* softmax 输出是否正确
+
+运行：
+
+python infer_onnx_demo.py
+
+---
+
+6. mqtt_greenhouse_ai_publisher.py
+
+---
+
+模拟 STM32 通过 MQTT 发送 AI 推理结果。
+
+用于测试：
+
+* MQTT链路
+* Dashboard
+* AI输出显示
+
+---
+
+7. greenhouse_dashboard.py
+
+---
+
+Streamlit Dashboard。
+
+用于实时显示：
+
+* 温度
+* 湿度
+* UV
+* VPD
+* 风险类别
+* AI概率
+* 控制状态
+
+运行：
+
+streamlit run greenhouse_dashboard.py
+
+---
+
+8. export_visual_results.py
+
+---
+
+导出训练结果可视化。
+
+包括：
+
+* 分类结果
+* loss曲线
+* confusion matrix
+* 风险概率图
+
+==================================================
+四、关键产物说明
+========
+
+---
+
+1. greenhouse_1dcnn_uv_vpd_model.onnx
+
+---
+
+STM32 实际部署使用的 ONNX 模型。
+
+当前：
+
+float32 ONNX
++
+Cube.AI Low Compression
+
+后：
+
+Flash ≈ 192KB
+
+已适配 STM32F407ZET6。
+
+---
+
+2. greenhouse_scaler_1hz_uv_vpd.pkl
+
+---
+
+Python侧标准化参数。
+
+用于：
+
+x = (x - mean) / scale
+
+---
+
+3. scaler_params.h
+
+---
+
+STM32 使用的标准化参数头文件。
+
+用于 STM32 推理前标准化。
+
+---
+
+4. sim_timeseries_7d_1hz_uv_vpd.csv
+
+---
+
+模拟农业原始时序数据。
+
+包含：
+
+* T
+* H
+* UV
+* VPD
+* labels
+
+---
+
+5. dataset_7d_L300_H300_uv_vpd.npz
+
+---
+
+训练数据集。
+
+用于：
+
+train_greenhouse_model.py
+
+==================================================
+五、推荐运行顺序
+========
+
+1.
+
+python make_dataset.py
+
+生成数据集。
+
+---
+
+2.
+
+python train_greenhouse_model.py
+
+训练模型。
+
+---
+
+3.
+
+python export_scaler_to_c.py
+
+导出 STM32 标准化参数。
+
+---
+
+4.
+
+python infer_onnx_demo.py
+
+测试 ONNX 推理。
+
+---
+
+5.
+
+streamlit run greenhouse_dashboard.py
+
+启动 Dashboard。
+
+---
+
+6.
+
+python mqtt_greenhouse_ai_publisher.py
+
+模拟 STM32 MQTT 输出。
+
+==================================================
+六、当前模型结果
+========
+
+当前 accuracy：
+
+≈ 99%
+
+HumidRisk Recall：
+
+≈ 0.99
+
+模型已经成功导入 STM32Cube.AI。
+
+当前部署：
+
+STM32F407ZET6
++
+Cube.AI Compression = Low
+
+==================================================
+七、当前 STM32侧下一步
+==============
+
+当前 STM32 端需要完成：
+
+1.
+
+main.c 接入 AI 推理
+
+2.
+
+构造：
+
+(1,4,300)
+
+输入buffer
+
+3.
+
+标准化
+
+4.
+
+ai_network_run()
+
+5.
+
+串口打印 AI 分类结果
+
+后续再接入：
+
+* MQTT
+* 真实传感器
+* 风扇控制
+* 遮阳控制
+* 报警逻辑

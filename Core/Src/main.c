@@ -24,7 +24,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "dht11.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -45,7 +45,8 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-
+uint8_t humidity = 0;
+uint8_t temperature = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -90,8 +91,9 @@ int main(void)
   MX_GPIO_Init();
   MX_ADC1_Init();
   MX_USART1_UART_Init();
+  MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
-
+  DHT11_Init();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -99,6 +101,17 @@ int main(void)
   while (1)
   {
     /* USER CODE END WHILE */
+     // 读取温湿度
+        if(DHT11_ReadData(&humidity, &temperature) == 0)
+        {
+            // 解析成功：直接使用 humidity 和 temperature
+            // 例如串口打印：湿度：XX%RH  温度：XX℃
+        }
+        else
+        {
+            // 通信失败/校验错误
+        }
+        HAL_Delay(1000); // DHT11建议采样间隔≥1秒
 
     /* USER CODE BEGIN 3 */
   }

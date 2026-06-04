@@ -59,12 +59,24 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 #define LUX_Pin GPIO_PIN_0
 #define LUX_GPIO_Port GPIOA
+#define Debug_TX_Pin GPIO_PIN_2
+#define Debug_TX_GPIO_Port GPIOA
+#define Debug_RX_Pin GPIO_PIN_3
+#define Debug_RX_GPIO_Port GPIOA
+#define RESET_Pin GPIO_PIN_0
+#define RESET_GPIO_Port GPIOB
+#define nLink_Pin GPIO_PIN_1
+#define nLink_GPIO_Port GPIOB
 #define LED1_Pin GPIO_PIN_12
 #define LED1_GPIO_Port GPIOD
 #define LED2_Pin GPIO_PIN_13
 #define LED2_GPIO_Port GPIOD
-#define DH11_Pin GPIO_PIN_0
-#define DH11_GPIO_Port GPIOD
+#define DHT11_Pin GPIO_PIN_0
+#define DHT11_GPIO_Port GPIOD
+#define nReady_Pin GPIO_PIN_3
+#define nReady_GPIO_Port GPIOB
+#define nRelaod_Pin GPIO_PIN_5
+#define nRelaod_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 
