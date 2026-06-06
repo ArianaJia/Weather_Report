@@ -1,30 +1,30 @@
 ST Edge AI Core v2.2.0-20266 2adc00962
-Created date          : 2026-06-02 12:02:38
-Parameters            : generate --target stm32f4 --name green_house -m D:/workspace_1.19.0/weather_report/green_house_AI/greenhouse_1dcnn_uv_vpd_model.onnx --compression low --verbosity 1 --workspace C:/Users/ARIANA~1/AppData/Local/Temp/mxAI_workspace18878627922006628384636835095418 --output C:/Users/ArianaJia/.stm32cubemx/green_house_output
+Created date          : 2026-06-05 21:07:53
+Parameters            : generate --target stm32f4 --name green_house -m D:/workspace_1.19.0/weather_report/green_house_AI/greenhouse_1dcnn_uv_vpd_model.onnx --compression low --verbosity 1 --workspace C:/Users/ARIANA~1/AppData/Local/Temp/mxAI_workspace2220023937190014884171270116818013 --output C:/Users/ArianaJia/.stm32cubemx/green_house_output
 
 Exec/report summary (generate)
---------------------------------------------------------------------------------------------------------------
-model file         :   D:\workspace_1.19.0\weather_report\green_house_AI\greenhouse_1dcnn_uv_vpd_model.onnx   
-type               :   onnx                                                                                   
-c_name             :   green_house                                                                            
-compression        :   low                                                                                    
-options            :   allocate-inputs, allocate-outputs                                                      
-optimization       :   balanced                                                                               
-target/series      :   stm32f4                                                                                
-workspace dir      :   C:\Users\ARIANA~1\AppData\Local\Temp\mxAI_workspace18878627922006628384636835095418    
-output dir         :   C:\Users\ArianaJia\.stm32cubemx\green_house_output                                     
-model_fmt          :   float                                                                                  
-model_name         :   greenhouse_1dcnn_uv_vpd_model                                                          
-model_hash         :   0x6bdfcef9d0f6fb302805aaa7064e80ad                                                     
-params #           :   159,891 items (624.57 KiB)                                                             
---------------------------------------------------------------------------------------------------------------
-input 1/1          :   'input', f32(1x4x300), 4.69 KBytes, activations                                        
-output 1/1         :   'logits', f32(1x3), 12 Bytes, activations                                              
-macc               :   886,603                                                                                
-weights (ro)       :   179,788 B (175.57 KiB) (1 segment) / -459,776(-71.9%) vs float model                   
-activations (rw)   :   11,136 B (10.88 KiB) (1 segment) *                                                     
-ram (total)        :   11,136 B (10.88 KiB) = 11,136 + 0 + 0                                                  
---------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------
+model file         :   D:\workspace_1.19.0\weather_report\green_house_AI\greenhouse_1dcnn_uv_vpd_model.onnx    
+type               :   onnx                                                                                    
+c_name             :   green_house                                                                             
+compression        :   low                                                                                     
+options            :   allocate-inputs, allocate-outputs                                                       
+optimization       :   balanced                                                                                
+target/series      :   stm32f4                                                                                 
+workspace dir      :   C:\Users\ARIANA~1\AppData\Local\Temp\mxAI_workspace2220023937190014884171270116818013   
+output dir         :   C:\Users\ArianaJia\.stm32cubemx\green_house_output                                      
+model_fmt          :   float                                                                                   
+model_name         :   greenhouse_1dcnn_uv_vpd_model                                                           
+model_hash         :   0x6bdfcef9d0f6fb302805aaa7064e80ad                                                      
+params #           :   159,891 items (624.57 KiB)                                                              
+---------------------------------------------------------------------------------------------------------------
+input 1/1          :   'input', f32(1x4x300), 4.69 KBytes, activations                                         
+output 1/1         :   'logits', f32(1x3), 12 Bytes, activations                                               
+macc               :   886,603                                                                                 
+weights (ro)       :   179,788 B (175.57 KiB) (1 segment) / -459,776(-71.9%) vs float model                    
+activations (rw)   :   11,136 B (10.88 KiB) (1 segment) *                                                      
+ram (total)        :   11,136 B (10.88 KiB) = 11,136 + 0 + 0                                                   
+---------------------------------------------------------------------------------------------------------------
 (*) 'input'/'output' buffers are allocated in the activations buffer
 
 Model name - greenhouse_1dcnn_uv_vpd_model

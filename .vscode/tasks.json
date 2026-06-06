@@ -1,0 +1,49 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "--preset",
+                "Release"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": [],
+            "detail": "编译 Release 固件"
+        },
+        {
+            "label": "Flash (OpenOCD)",
+            "type": "shell",
+            "command": "& \"C:\\Program Files\\OpenOCD-20260302-0.12.0\\bin\\openocd.exe\"",
+            "args": [
+                "-f", "interface/stlink.cfg",
+                "-f", "target/stm32f4x.cfg",
+                "-c", "program build/Release/weather_report.elf verify reset exit"
+            ],
+            "dependsOn": ["Build"],
+            "group": {
+                "kind": "build"
+            },
+            "problemMatcher": [],
+            "detail": "编译后通过 OpenOCD + ST-Link 烧录到 STM32F407"
+        },
+        {
+            "label": "Start OpenOCD GDB Server",
+            "type": "shell",
+            "isBackground": true,
+            "command": "& \"C:\\Program Files\\OpenOCD-20260302-0.12.0\\bin\\openocd.exe\"",
+            "args": [
+                "-f", "interface/stlink.cfg",
+                "-f", "target/stm32f4x.cfg"
+            ],
+            "problemMatcher": [],
+            "detail": "启动 OpenOCD GDB 服务器（端口 3333），供 arm-none-eabi-gdb 连接调试"
+        }
+    ]
+}

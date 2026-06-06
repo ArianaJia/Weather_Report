@@ -25,6 +25,9 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "dht11.h"
+#include "uv_sensor.h"
+#include <stdio.h>
+#include <string.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -46,7 +49,11 @@
 
 /* USER CODE BEGIN PV */
 uint8_t humidity = 0;
+uint8_t humidity_dec = 0;
 uint8_t temperature = 0;
+uint8_t temperature_dec = 0;
+float uv_index = 0.0f;
+float uv_voltage = 0.0f;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -94,24 +101,34 @@ int main(void)
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
   DHT11_Init();
+  HAL_GPIO_WritePin(LED1_GPIO_Port, LED1_Pin, GPIO_PIN_SET);
+  HAL_GPIO_WritePin(LED2_GPIO_Port, LED2_Pin, GPIO_PIN_SET);
+
+  char msg[] = "System Started\r\n";
+  HAL_UART_Transmit(&huart2, (uint8_t*)msg, strlen(msg), 100);
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+    char buf[128];
+
+    if (DHT11_ReadData(&humidity, &humidity_dec, &temperature, &temperature_dec) == 0)
+        sprintf(buf, "T:%d.%d H:%d.%d ", temperature, temperature_dec, humidity, humidity_dec);
+    else
+        sprintf(buf, "DHT11 fail ");
+    int len = strlen(buf);
+
+    uv_index = UV_GetIndex();
+    uv_voltage = uv_index / 10.0f;
+    len += sprintf(buf + len, "UV:%.1f (%.3fV)\r\n", (double)uv_index, (double)uv_voltage);
+
+    HAL_UART_Transmit(&huart2, (uint8_t*)buf, len, 100);
+
+    HAL_GPIO_TogglePin(LED1_GPIO_Port, LED1_Pin);
+    HAL_Delay(500);
     /* USER CODE END WHILE */
-     // 读取温湿度
-        if(DHT11_ReadData(&humidity, &temperature) == 0)
-        {
-            // 解析成功：直接使用 humidity 和 temperature
-            // 例如串口打印：湿度：XX%RH  温度：XX℃
-        }
-        else
-        {
-            // 通信失败/校验错误
-        }
-        HAL_Delay(1000); // DHT11建议采样间隔≥1秒
 
     /* USER CODE BEGIN 3 */
   }

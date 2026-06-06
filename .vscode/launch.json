@@ -1,0 +1,53 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "cortex-debug",
+            "request": "launch",
+            "name": "STM32 Debug (STM32F407ZETX)",
+            "servertype": "openocd",
+            "cwd": "${workspaceFolder}",
+            "executable": "d:\\workspace_1.19.0\\weather_report\\build\\Release\\weather_report.elf",
+            "device": "STM32F407ZETX",
+            "configFiles": [
+                "interface/stlink-v2.cfg",
+                "target/stm32f4x.cfg"
+            ],
+            "gdbPath": "C:\\Users\\ArianaJia\\.eide\\tools\\gcc_arm\\bin\\arm-none-eabi-gdb.exe",
+            "runToEntryPoint": "main",
+            "showDevDebugOutput": "parsed",
+            "armToolchainPath": "C:\\Users\\ArianaJia\\.eide\\tools\\gcc_arm\\bin",
+            "liveWatch": {
+                "enabled": true,
+                "samplesPerSecond": 4
+            },
+            "overrideLaunchCommands": [
+                "monitor reset init",
+                "monitor flash write_image erase \"d:/workspace_1.19.0/weather_report/build/Release/weather_report.elf\"",
+                "monitor reset halt",
+                "monitor arm semihosting enable"
+            ],
+            "overrideRestartCommands": [
+                "monitor reset halt"
+            ],
+            "serverpath": "C:\\Program Files\\OpenOCD-20260302-0.12.0\\bin\\openocd.exe",
+            "searchDir": [
+                "C:\\Program Files\\OpenOCD-20260302-0.12.0\\share\\openocd\\scripts"
+            ],
+            "svdFile": "c:\\Users\\ArianaJia\\AppData\\Roaming\\Code\\User\\globalStorage\\xufeng.stm32-dev-tools\\svd\\STM32F407.svd"
+        },
+        {
+            "name": "Debug (OpenOCD + Cortex-Debug)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "openocd",
+            "cwd": "${workspaceRoot}",
+            "executable": "${workspaceRoot}/build/Debug/weather_report.elf",
+            "device": "STM32F407",
+            "configFiles": [
+                "interface/stlink.cfg",
+                "target/stm32f4x.cfg"
+            ]
+        }
+    ]
+}
