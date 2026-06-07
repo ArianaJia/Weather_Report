@@ -17,5 +17,6 @@
 
 float UV_GetVoltage(void);
 float UV_GetIndex(void);
+uint32_t UV_GetRawADC(void);
 
 #endif

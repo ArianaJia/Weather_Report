@@ -46,11 +46,15 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Core/Src/dht11.c
     Core/Src/uv_sensor.c
+    Core/Src/greenhouse_ai.c
+    Core/Src/wifi232.c
+    Core/Src/mqtt_packet.c
 )
 
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined include paths
+    green_house_AI
 )
 
 # Add project symbols (macros)
@@ -64,6 +68,7 @@ list(REMOVE_ITEM CMAKE_C_IMPLICIT_LINK_LIBRARIES ob)
 # Add linked libraries
 target_link_libraries(${CMAKE_PROJECT_NAME}
     stm32cubemx
+    m
 
     # Add user defined libraries
 )

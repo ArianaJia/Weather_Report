@@ -26,6 +26,7 @@
 /* USER CODE BEGIN Includes */
 #include "dht11.h"
 #include "uv_sensor.h"
+#include "greenhouse_ai.h"
 #include <stdio.h>
 #include <string.h>
 /* USER CODE END Includes */
@@ -37,7 +38,7 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
+#define GH_INTERVAL_MS    1000
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -104,30 +105,78 @@ int main(void)
   HAL_GPIO_WritePin(LED1_GPIO_Port, LED1_Pin, GPIO_PIN_SET);
   HAL_GPIO_WritePin(LED2_GPIO_Port, LED2_Pin, GPIO_PIN_SET);
 
-  char msg[] = "System Started\r\n";
-  HAL_UART_Transmit(&huart2, (uint8_t*)msg, strlen(msg), 100);
+  HAL_UART_Transmit(&huart2, (uint8_t*)"System Started\r\n", 16, 100);
+  GH_AI_Init();
+  HAL_UART_Transmit(&huart2, (uint8_t*)"AI Ready\r\n", 10, 100);
+  HAL_UART_Transmit(&huart1, (uint8_t*)"AI Ready\r\n", 10, 100);
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-    char buf[128];
+    char buf[256];
+    float temp_f = 0.0f;
+    float humi_f = 0.0f;
+    int sensor_ok = 0;
 
-    if (DHT11_ReadData(&humidity, &humidity_dec, &temperature, &temperature_dec) == 0)
-        sprintf(buf, "T:%d.%d H:%d.%d ", temperature, temperature_dec, humidity, humidity_dec);
-    else
-        sprintf(buf, "DHT11 fail ");
-    int len = strlen(buf);
-
-    uv_index = UV_GetIndex();
+    uv_index   = UV_GetIndex();
     uv_voltage = uv_index / 10.0f;
-    len += sprintf(buf + len, "UV:%.1f (%.3fV)\r\n", (double)uv_index, (double)uv_voltage);
 
-    HAL_UART_Transmit(&huart2, (uint8_t*)buf, len, 100);
+    if (DHT11_ReadData(&humidity, &humidity_dec, &temperature, &temperature_dec) == 0) {
+        temp_f = (float)temperature + (float)temperature_dec * 0.1f;
+        humi_f = (float)humidity + (float)humidity_dec * 0.1f;
+        sensor_ok = 1;
+    }
+
+    if (sensor_ok) {
+        GH_AI_Result result;
+        int inferred = GH_AI_ProcessSample(temp_f, humi_f, uv_index, &result);
+        uint16_t w_idx = GH_AI_GetWindowIndex();
+
+        int idx_x10 = (int)(uv_index   * 10.0f + 0.5f);
+        int v_x1000 = (int)(uv_voltage * 1000.0f + 0.5f);
+
+        int len = snprintf(buf, sizeof(buf),
+            "[%4u/%u] T:%d.%d H:%d.%d UV:%d.%d (%d.%03dV)\r\n",
+            w_idx, GH_WINDOW_SIZE,
+            temperature, temperature_dec, humidity, humidity_dec,
+            idx_x10 / 10, idx_x10 % 10,
+            v_x1000 / 1000, v_x1000 % 1000);
+        HAL_UART_Transmit(&huart2, (uint8_t*)buf, len, 100);
+
+        if (inferred) {
+            const char *class_names[] = {"Optimal", "HumidRisk", "DryHeatRisk"};
+            char out_buf[200];
+
+            int conf_int = (int)(result.confidence * 1000.0f + 0.5f);
+            int p0_int   = (int)(result.prob[0]    * 1000.0f + 0.5f);
+            int p1_int   = (int)(result.prob[1]    * 1000.0f + 0.5f);
+            int p2_int   = (int)(result.prob[2]    * 1000.0f + 0.5f);
+
+            len = snprintf(out_buf, sizeof(out_buf),
+                "[INF#%lu] class=%d(%s) conf=%d.%03d "
+                "P0=%d.%03d P1=%d.%03d P2=%d.%03d\r\n",
+                result.inference_count, result.class_id,
+                class_names[result.class_id],
+                conf_int / 1000, conf_int % 1000,
+                p0_int   / 1000, p0_int   % 1000,
+                p1_int   / 1000, p1_int   % 1000,
+                p2_int   / 1000, p2_int   % 1000);
+            HAL_UART_Transmit(&huart1, (uint8_t*)out_buf, len, 100);
+        }
+    } else {
+        int idx_x10 = (int)(uv_index   * 10.0f + 0.5f);
+        int v_x1000 = (int)(uv_voltage * 1000.0f + 0.5f);
+        snprintf(buf, sizeof(buf),
+            "DHT11 fail UV:%d.%d (%d.%03dV)\r\n",
+            idx_x10 / 10, idx_x10 % 10,
+            v_x1000 / 1000, v_x1000 % 1000);
+        HAL_UART_Transmit(&huart2, (uint8_t*)buf, strlen(buf), 100);
+    }
 
     HAL_GPIO_TogglePin(LED1_GPIO_Port, LED1_Pin);
-    HAL_Delay(500);
+    HAL_Delay(GH_INTERVAL_MS);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
