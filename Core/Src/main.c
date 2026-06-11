@@ -27,6 +27,8 @@
 #include "dht11.h"
 #include "uv_sensor.h"
 #include "greenhouse_ai.h"
+#include "wifi232.h"
+#include "mqtt_packet.h"
 #include <stdio.h>
 #include <string.h>
 /* USER CODE END Includes */
@@ -38,7 +40,8 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define GH_INTERVAL_MS    1000
+#define GH_INTERVAL_MS      1000
+#define MQTT_PUB_INTERVAL   5
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -49,23 +52,38 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-uint8_t humidity = 0;
-uint8_t humidity_dec = 0;
-uint8_t temperature = 0;
-uint8_t temperature_dec = 0;
-float uv_index = 0.0f;
-float uv_voltage = 0.0f;
+uint8_t  humidity      = 0;
+uint8_t  humidity_dec  = 0;
+uint8_t  temperature    = 0;
+uint8_t  temperature_dec = 0;
+float    uv_index       = 0.0f;
+float    uv_voltage     = 0.0f;
+
+float        temp_f    = 0.0f;
+float        humi_f    = 0.0f;
+GH_AI_Result ai_result;
+int          sensor_ok = 0;
+
+uint32_t pub_seq        = 0;
+uint32_t pub_skip       = 0;
+
+char txt_buf[256];
+char json_buf[512];
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 /* USER CODE BEGIN PFP */
-
+static void build_inference_json(char *buf, uint16_t size,
+                                 float temp, float humi, float uv,
+                                 const char *class_name, float conf,
+                                 float p0, float p1, float p2,
+                                 uint32_t seq);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-
+static const char *GH_CLASS_NAMES[] = {"Optimal", "HumidRisk", "DryHeatRisk"};
 /* USER CODE END 0 */
 
 /**
@@ -108,17 +126,23 @@ int main(void)
   HAL_UART_Transmit(&huart2, (uint8_t*)"System Started\r\n", 16, 100);
   GH_AI_Init();
   HAL_UART_Transmit(&huart2, (uint8_t*)"AI Ready\r\n", 10, 100);
-  HAL_UART_Transmit(&huart1, (uint8_t*)"AI Ready\r\n", 10, 100);
+
+  HAL_UART_Transmit(&huart2, (uint8_t*)"WiFi Init...\r\n", 14, 100);
+  wifi232_init();
+  if (HAL_GPIO_ReadPin(nReady_GPIO_Port, nReady_Pin) == GPIO_PIN_RESET) {
+      wifi232_mqtt_connect();
+      HAL_UART_Transmit(&huart2, (uint8_t*)"WiFi Ready\r\n", 12, 100);
+  } else {
+      HAL_UART_Transmit(&huart2, (uint8_t*)"WiFi FAIL\r\n", 11, 100);
+  }
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-    char buf[256];
-    float temp_f = 0.0f;
-    float humi_f = 0.0f;
-    int sensor_ok = 0;
+    int len;
+    sensor_ok = 0;
 
     uv_index   = UV_GetIndex();
     uv_voltage = uv_index / 10.0f;
@@ -130,49 +154,60 @@ int main(void)
     }
 
     if (sensor_ok) {
-        GH_AI_Result result;
-        int inferred = GH_AI_ProcessSample(temp_f, humi_f, uv_index, &result);
+        int inferred = GH_AI_ProcessSample(temp_f, humi_f, uv_index, &ai_result);
         uint16_t w_idx = GH_AI_GetWindowIndex();
 
         int idx_x10 = (int)(uv_index   * 10.0f + 0.5f);
         int v_x1000 = (int)(uv_voltage * 1000.0f + 0.5f);
 
-        int len = snprintf(buf, sizeof(buf),
+        len = snprintf(txt_buf, sizeof(txt_buf),
             "[%4u/%u] T:%d.%d H:%d.%d UV:%d.%d (%d.%03dV)\r\n",
             w_idx, GH_WINDOW_SIZE,
             temperature, temperature_dec, humidity, humidity_dec,
             idx_x10 / 10, idx_x10 % 10,
             v_x1000 / 1000, v_x1000 % 1000);
-        HAL_UART_Transmit(&huart2, (uint8_t*)buf, len, 100);
+        HAL_UART_Transmit(&huart2, (uint8_t*)txt_buf, len, 100);
 
         if (inferred) {
-            const char *class_names[] = {"Optimal", "HumidRisk", "DryHeatRisk"};
-            char out_buf[200];
+            int conf_int = (int)(ai_result.confidence * 1000.0f + 0.5f);
+            int p0_int   = (int)(ai_result.prob[0]    * 1000.0f + 0.5f);
+            int p1_int   = (int)(ai_result.prob[1]    * 1000.0f + 0.5f);
+            int p2_int   = (int)(ai_result.prob[2]    * 1000.0f + 0.5f);
 
-            int conf_int = (int)(result.confidence * 1000.0f + 0.5f);
-            int p0_int   = (int)(result.prob[0]    * 1000.0f + 0.5f);
-            int p1_int   = (int)(result.prob[1]    * 1000.0f + 0.5f);
-            int p2_int   = (int)(result.prob[2]    * 1000.0f + 0.5f);
-
-            len = snprintf(out_buf, sizeof(out_buf),
+            len = snprintf(txt_buf, sizeof(txt_buf),
                 "[INF#%lu] class=%d(%s) conf=%d.%03d "
                 "P0=%d.%03d P1=%d.%03d P2=%d.%03d\r\n",
-                result.inference_count, result.class_id,
-                class_names[result.class_id],
+                ai_result.inference_count, ai_result.class_id,
+                GH_CLASS_NAMES[ai_result.class_id],
                 conf_int / 1000, conf_int % 1000,
                 p0_int   / 1000, p0_int   % 1000,
                 p1_int   / 1000, p1_int   % 1000,
                 p2_int   / 1000, p2_int   % 1000);
-            HAL_UART_Transmit(&huart1, (uint8_t*)out_buf, len, 100);
+            HAL_UART_Transmit(&huart1, (uint8_t*)txt_buf, len, 100);
+
+            if (HAL_GPIO_ReadPin(nLink_GPIO_Port, nLink_Pin) == GPIO_PIN_RESET) {
+                if (pub_skip >= MQTT_PUB_INTERVAL) {
+                    pub_skip = 0;
+                    build_inference_json(json_buf, sizeof(json_buf),
+                        temp_f, humi_f, uv_index,
+                        GH_CLASS_NAMES[ai_result.class_id],
+                        ai_result.confidence,
+                        ai_result.prob[0], ai_result.prob[1], ai_result.prob[2],
+                        pub_seq++);
+                    wifi232_mqtt_publish_json(json_buf);
+                } else {
+                    pub_skip++;
+                }
+            }
         }
     } else {
         int idx_x10 = (int)(uv_index   * 10.0f + 0.5f);
         int v_x1000 = (int)(uv_voltage * 1000.0f + 0.5f);
-        snprintf(buf, sizeof(buf),
+        len = snprintf(txt_buf, sizeof(txt_buf),
             "DHT11 fail UV:%d.%d (%d.%03dV)\r\n",
             idx_x10 / 10, idx_x10 % 10,
             v_x1000 / 1000, v_x1000 % 1000);
-        HAL_UART_Transmit(&huart2, (uint8_t*)buf, strlen(buf), 100);
+        HAL_UART_Transmit(&huart2, (uint8_t*)txt_buf, len, 100);
     }
 
     HAL_GPIO_TogglePin(LED1_GPIO_Port, LED1_Pin);
@@ -230,6 +265,30 @@ void SystemClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
+
+static void build_inference_json(char *buf, uint16_t size,
+                                 float temp, float humi, float uv,
+                                 const char *class_name, float conf,
+                                 float p0, float p1, float p2,
+                                 uint32_t seq)
+{
+    snprintf(buf, size,
+        "{"
+        "\"temperature\":%.1f,"
+        "\"humidity\":%.1f,"
+        "\"uv_index\":%.1f,"
+        "\"class\":\"%s\","
+        "\"confidence\":%.3f,"
+        "\"prob_optimal\":%.3f,"
+        "\"prob_humid_risk\":%.3f,"
+        "\"prob_dry_heat_risk\":%.3f,"
+        "\"sequence\":%lu"
+        "}",
+        temp, humi, uv,
+        class_name, conf,
+        p0, p1, p2,
+        (unsigned long)seq);
+}
 
 /* USER CODE END 4 */
 

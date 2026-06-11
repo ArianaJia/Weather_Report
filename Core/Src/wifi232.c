@@ -14,12 +14,6 @@ HAL_StatusTypeDef wifi232_send_str(const char *str)
     return wifi232_send((const uint8_t *)str, (uint16_t)strlen(str));
 }
 
-void wifi232_at_cmd(const char *cmd)
-{
-    wifi232_send_str(cmd);
-    wifi232_send_str("\r\n");
-}
-
 static int wifi232_recv_byte(uint8_t *byte, uint32_t timeout_ms)
 {
     HAL_StatusTypeDef status = HAL_UART_Receive(&huart1, byte, 1, timeout_ms);
@@ -69,34 +63,49 @@ int wifi232_enter_at_mode(void)
     return 0;
 }
 
+int wifi232_at_cmd(const char *cmd)
+{
+    uint8_t ch;
+    int      match = 0;
+    const char pattern[] = "+ok";
+    uint32_t deadline;
+
+    wifi232_flush_rx();
+    wifi232_send_str(cmd);
+    wifi232_send_str("\r\n");
+
+    deadline = HAL_GetTick() + 5000;
+    while (match < 3) {
+        if (HAL_GetTick() > deadline)
+            return -1;
+        if (!wifi232_recv_byte(&ch, 500))
+            return -1;
+        if (ch == (uint8_t)pattern[match]) {
+            match++;
+        } else {
+            match = 0;
+            if (ch == (uint8_t)pattern[0])
+                match = 1;
+        }
+    }
+    return 0;
+}
+
 void wifi232_init(void)
 {
     if (wifi232_enter_at_mode() != 0) {
         return;
     }
-    HAL_Delay(300);
 
-    wifi232_at_cmd("AT+WMODE=AP");
-    HAL_Delay(500);
-    wifi232_at_cmd("AT+WAP=11BGN," WIFI232_AP_SSID ",Auto");
-    HAL_Delay(500);
-    wifi232_at_cmd("AT+WAKEY=OPEN,NONE");
-    HAL_Delay(500);
+    if (wifi232_at_cmd("AT+WMODE=STA") != 0) return;
+    if (wifi232_at_cmd("AT+WSSSID=" WIFI232_STA_SSID) != 0) return;
+    if (wifi232_at_cmd("AT+WSKEY=WPA2PSK,AES," WIFI232_STA_PASSWORD) != 0) return;
+    if (wifi232_at_cmd("AT+NETP=TCP,Client,"
+                       WIFI232_BROKER_PORT ","
+                       WIFI232_BROKER_IP) != 0) return;
+
     wifi232_at_cmd("AT+Z");
     HAL_Delay(3000);
-
-    if (wifi232_enter_at_mode() != 0) {
-        return;
-    }
-    HAL_Delay(300);
-
-    wifi232_at_cmd("AT+NETP=TCP,Client,"
-                   MQTT_BROKER_PORT_STR ","
-                   WIFI232_BROKER_IP);
-    HAL_Delay(1000);
-
-    wifi232_at_cmd("AT+ENTM");
-    HAL_Delay(500);
 }
 
 HAL_StatusTypeDef wifi232_mqtt_connect(void)

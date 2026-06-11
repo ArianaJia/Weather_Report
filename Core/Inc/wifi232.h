@@ -7,15 +7,16 @@ extern "C" {
 
 #include "main.h"
 
-#define WIFI232_AP_SSID      "GreenhouseAP"
-#define WIFI232_AP_PASSWORD  "12345678"
-#define WIFI232_BROKER_IP    "10.10.100.100"
+#define WIFI232_STA_SSID     "AbaAba"
+#define WIFI232_STA_PASSWORD "6X07U72r"
+#define WIFI232_BROKER_IP    "broker.emqx.io"
+#define WIFI232_BROKER_PORT  "1883"
 
 HAL_StatusTypeDef wifi232_send(const uint8_t *data, uint16_t len);
 
 HAL_StatusTypeDef wifi232_send_str(const char *str);
 
-void wifi232_at_cmd(const char *cmd);
+int  wifi232_at_cmd(const char *cmd);
 
 int wifi232_enter_at_mode(void);
 
