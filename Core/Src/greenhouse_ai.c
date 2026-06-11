@@ -117,6 +117,8 @@ int GH_AI_ProcessSample(float temp_c, float humidity_pct, float uv_idx,
 {
     float vpd = GH_CalcVPD(temp_c, humidity_pct);
 
+    if (out) out->vpd = vpd;
+
     gh_window[gh_window_idx][0] = temp_c;
     gh_window[gh_window_idx][1] = humidity_pct;
     gh_window[gh_window_idx][2] = uv_idx;
@@ -142,4 +144,35 @@ uint16_t GH_AI_GetWindowIndex(void)
 uint8_t GH_AI_IsWindowFull(void)
 {
     return gh_window_full;
+}
+
+static const char *GH_CLASS_NAMES[] = {"Optimal", "HumidRisk", "DryHeatRisk"};
+
+void GH_GetActuators(const GH_AI_Result *ai,
+                     float t, float h, float uv, float vpd,
+                     GH_Actuator *act)
+{
+    act->pred  = ai->class_id;
+    act->state = GH_CLASS_NAMES[ai->class_id];
+    act->p_max = ai->confidence;
+    act->p[0]  = ai->prob[0];
+    act->p[1]  = ai->prob[1];
+    act->p[2]  = ai->prob[2];
+
+    switch (ai->class_id) {
+        case 0: act->led = "GREEN";  act->fan = 0; act->shade = 0; break;
+        case 1: act->led = "YELLOW"; act->fan = 1; act->shade = 0; break;
+        case 2: act->led = "RED";    act->fan = 1; act->shade = 1; break;
+        default: act->led = "GREEN"; act->fan = 0; act->shade = 0; break;
+    }
+
+    if (h >= 88.0f || vpd <= VPD_LOW_KPA) {
+        act->fan = 1;
+    }
+    if (t >= 34.0f || uv >= 10.0f || vpd >= 2.0f) {
+        act->fan   = 1;
+        act->shade = 1;
+    }
+
+    act->buzzer = (ai->class_id != 0 && ai->confidence >= P_ALARM) ? 1 : 0;
 }

@@ -49,6 +49,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Core/Src/greenhouse_ai.c
     Core/Src/wifi232.c
     Core/Src/mqtt_packet.c
+    Core/Src/gh_controller.c
 )
 
 # Add include paths
