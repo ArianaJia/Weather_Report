@@ -5,7 +5,7 @@
 extern "C" {
 #endif
 
-void GH_Controller_Run(void);
+void GH_Controller_Step(void);
 
 #ifdef __cplusplus
 }

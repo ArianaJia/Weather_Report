@@ -112,10 +112,13 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  GH_Controller_Run();
-  /* USER CODE END WHILE */
+  while (1)
+  {
+    GH_Controller_Step();
+    /* USER CODE END WHILE */
 
-  /* USER CODE BEGIN 3 */
+    /* USER CODE BEGIN 3 */
+  }
   /* USER CODE END 3 */
 }
 
